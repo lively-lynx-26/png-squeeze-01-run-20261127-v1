@@ -1009,14 +1009,21 @@ function encodeImage(rgba, width, height) {
 
 // ---------------------------------------------------------------- driver
 
+// The sandbox mounts the set at /input and takes answers from /output; the
+// process driver (local grading) stands those mounts in with environment
+// variables instead. The paths are only locations, never a source of
+// variation: the same inputs always give the same outputs.
+const INPUT_ROOT = process.env.MAKEFUN_INPUT_DIR || '/input';
+const OUTPUT_ROOT = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+
 function main() {
-  const ids = readdirSync('/input', { withFileTypes: true })
+  const ids = readdirSync(INPUT_ROOT, { withFileTypes: true })
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
     .sort();
   for (const id of ids) {
-    const inPath = '/input/' + id + '/image.png';
-    const outDir = '/output/' + id;
+    const inPath = INPUT_ROOT + '/' + id + '/image.png';
+    const outDir = OUTPUT_ROOT + '/' + id;
     const outPath = outDir + '/image.png';
     mkdirSync(outDir, { recursive: true });
     let bytes = null;
